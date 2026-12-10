@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Sweet Bakes</title>
+<style>
+  :root {
+    --ink: #3b1020; --cobalt: #7a1f3d; --lemon: #e8b4c4; --sky: #e9f5fc; --olive: #8fcdee; --white: #fff; --swap: #f6dde5;
+    --serif: Georgia, "Times New Roman", serif; --sans: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--sky); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+  h1, h2, h3 { font-family: var(--serif); line-height: 1.1; margin: 0; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+  .hidden { display: none; }
+
+  .hero { background: var(--cobalt); color: var(--white); padding: 4rem 0 3rem; }
+  .hero h1 { font-size: clamp(2.6rem, 9vw, 5.5rem); max-width: 12ch; }
+  .hero p { font-size: 1.15rem; max-width: 36ch; margin: 1.25rem 0 0; }
+
+  /* Allergy start */
+  .pills { display: flex; flex-wrap: wrap; gap: .75rem; padding: 2rem 0 1rem; }
+  .pill { display: flex; align-items: center; gap: .6rem; background: var(--white); border: 2px solid var(--ink);
+          border-radius: 999px; padding: .6rem 1.1rem; cursor: pointer; font-weight: 600; }
+  .pill input { width: 1.2rem; height: 1.2rem; accent-color: var(--cobalt); }
+  .pill:has(input:checked) { background: var(--lemon); }
+  .actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 1rem 0 4rem; }
+  .primary { background: var(--ink); color: var(--white); border: 0; padding: .85rem 1.6rem; border-radius: 4px 18px 4px 18px; font-weight: 700; }
+  .link { background: none; border: 0; color: var(--cobalt); font-weight: 600; padding: .5rem 0; }
+  .fine { font-size: .92rem; max-width: 60ch; padding-bottom: 3rem; }
+
+  /* Home */
+  .status { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; padding: 1.25rem 0 0; font-weight: 600; }
+  .intro { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); padding-top: 2rem; }
+  .card { background: var(--white); border: 2px solid var(--ink); border-radius: 4px 22px 4px 22px; padding: 1.4rem 1.5rem; }
+  .card h2 { font-size: 1.6rem; margin-bottom: .75rem; }
+  .card p { margin: 0 0 .5rem; }
+  .card ol, .card ul { margin: 0; padding-left: 1.2rem; }
+  .card li { margin-bottom: .5rem; }
+  h2.pick { font-size: 2rem; padding-top: 2.25rem; }
+  .tiles { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); padding: 1.25rem 0 4rem; }
+  .tile { border: 0; text-align: left; padding: 1.5rem; min-height: 220px; display: flex; flex-direction: column;
+          justify-content: space-between; border-radius: 4px 28px 4px 28px; color: var(--ink); }
+  .tile:hover { transform: translateY(-3px); }
+  .tile h2 { font-size: 1.8rem; }
+  .tile span { font-size: .95rem; }
+  .art { width: 130px; height: 108px; display: block; margin-bottom: .75rem; }
+  .head-flex { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .head-art { width: clamp(110px, 24vw, 210px); height: auto; flex: none; }
+  .t1 { background: var(--lemon); }
+  .t2 { background: var(--white); border: 2px solid var(--ink); }
+  .t3 { background: var(--olive); color: var(--ink); }
+
+  /* Recipe */
+  .back { background: none; border: 0; color: var(--cobalt); font-weight: 600; padding: 1.25rem 0; }
+  .recipe-head { background: var(--lemon); padding: 2rem 0 2.25rem; }
+  .recipe-head h2 { font-size: clamp(2.2rem, 7vw, 4rem); }
+  .recipe-head p { margin: .75rem 0 0; font-size: 1.05rem; }
+  .safety { background: var(--white); border-left: 6px solid var(--cobalt); padding: 1rem 1.25rem; margin-top: 2rem; max-width: 70ch; }
+  .safety p { margin: 0 0 .5rem; }
+  .safety p:last-child { margin: 0; }
+  .tools { padding-top: 2rem; }
+  .tools h3 { margin-bottom: .4rem; }
+  details.tool { background: var(--white); border: 2px solid var(--ink); border-radius: 4px 14px 4px 14px; margin-bottom: .6rem; padding: .6rem 1rem; }
+  details.tool summary { cursor: pointer; font-weight: 700; }
+  details.tool ul { margin: .6rem 0 .25rem; padding-left: 1.2rem; }
+  details.tool li { margin-bottom: .35rem; }
+  .cols { display: grid; gap: 2.5rem; grid-template-columns: 1fr; padding: 2rem 1.25rem 4rem; }
+  @media (min-width: 760px) { .cols { grid-template-columns: 1fr 1.5fr; } }
+  h3 { font-size: 1.5rem; margin-bottom: .75rem; }
+  ul.ing { list-style: none; padding: 0; margin: 0; }
+  ul.ing li { padding: .45rem .4rem; border-bottom: 1px solid #c6dcea; }
+  ul.ing li.swapped { background: var(--swap); }
+  .fine2 { margin: 0 0 .75rem; font-size: .95rem; }
+  .row { display: flex; gap: .65rem; align-items: flex-start; }
+  .row input { margin-top: .4rem; width: 1.1rem; height: 1.1rem; accent-color: var(--cobalt); }
+  .ingbtn { flex: 1; background: none; border: 0; padding: 0; text-align: left; color: inherit; }
+  .hint { display: block; font-size: .8rem; font-weight: 600; color: var(--cobalt); }
+  li.done .ingtext { text-decoration: line-through; opacity: .55; }
+  .panel { background: var(--white); border: 2px solid var(--ink); border-radius: 4px 14px 4px 14px; padding: .9rem 1rem; margin: .5rem 0 .25rem; }
+  .panel p { margin: 0 0 .5rem; }
+  .panel label { display: flex; gap: .5rem; margin: .3rem 0; cursor: pointer; }
+  .alts { border-top: 1px solid #c6dcea; margin-top: .9rem; padding-top: .75rem; }
+  .altshead { font-weight: 700; }
+  ul.ing .alts ul { margin: 0 0 .5rem; padding-left: 1.1rem; }
+  ul.ing .alts li { padding: 0; border: 0; background: none; margin-bottom: .3rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: .75rem; }
+  .swaptag { display: block; font-size: .85rem; font-weight: 700; }
+  ol.steps { padding-left: 1.25rem; margin: 0; }
+  ol.steps li { margin-bottom: 1rem; max-width: 60ch; }
+  @media (prefers-reduced-motion: no-preference) { .tile { transition: transform .15s; } }
+  @media print { .back { display: none; } }
+
+  /* Fun layer */
+  body { background-image: radial-gradient(#d4e9f6 2px, transparent 2px); background-size: 28px 28px; }
+  .hero { position: relative; overflow: hidden; padding-bottom: 4.5rem; }
+  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 97% 10%, var(--lemon) 0 5px, transparent 6px),
+      radial-gradient(circle at 34% 12%, #f4a6b8 0 6px, transparent 7px),
+      radial-gradient(circle at 52% 78%, var(--lemon) 0 4px, transparent 5px),
+      radial-gradient(circle at 70% 18%, #fff 0 4px, transparent 5px),
+      radial-gradient(circle at 93% 70%, #f4a6b8 0 5px, transparent 6px),
+      radial-gradient(circle at 18% 84%, #fff 0 4px, transparent 5px); }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 34px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 34' preserveAspectRatio='none'%3E%3Cpath d='M0 34V16Q20 0 40 16T80 16V34Z' fill='%23e9f5fc'/%3E%3C/svg%3E") repeat-x;
+    background-size: 80px 34px; }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero-flex { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .hero-art { display: flex; gap: .25rem; }
+  .hero-art svg { width: clamp(80px, 17vw, 140px); height: auto; filter: drop-shadow(0 4px 0 rgba(0,0,0,.18)); }
+
+  .card { box-shadow: 5px 5px 0 var(--ink); }
+  .card:nth-child(1) { border-top: 12px solid var(--lemon); }
+  .card:nth-child(2) { border-top: 12px solid var(--olive); }
+  h2.pick { text-decoration: underline wavy var(--lemon) 4px; text-underline-offset: 10px; text-decoration-skip-ink: none; }
+
+  .tile { border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .t1 { transform: rotate(-1.5deg); }
+  .t2 { transform: rotate(1deg); }
+  .t3 { transform: rotate(-.8deg); }
+  .tile:hover, .tile:focus-visible { transform: rotate(0) translateY(-6px) scale(1.02); box-shadow: 10px 12px 0 var(--ink); }
+  .art { filter: drop-shadow(0 3px 0 rgba(0,0,0,.15)); }
+
+  .recipe-head { background-image: radial-gradient(#d99bb0 3px, transparent 3px); background-size: 26px 26px; border-bottom: 3px solid var(--ink); }
+  details.tool { box-shadow: 3px 3px 0 var(--ink); }
+  details.tool summary:hover { color: var(--cobalt); }
+  .panel { box-shadow: 4px 4px 0 var(--ink); }
+  .ready { display: inline-block; background: var(--lemon); border: 2px solid var(--ink); border-radius: 999px;
+    padding: .35rem 1rem; font-weight: 700; margin: 0 0 .75rem; box-shadow: 3px 3px 0 var(--ink); }
+  .ready.hidden { display: none; }
+  .primary { box-shadow: 3px 3px 0 var(--cobalt); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-art svg { animation: bob 3.2s ease-in-out infinite; }
+    .hero-art svg:nth-child(2) { animation-delay: -1s; }
+    .hero-art svg:nth-child(3) { animation-delay: -2s; }
+    .head-art { animation: bob 3.6s ease-in-out infinite; }
+    .tile { transition: transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .2s; }
+    .tile:hover .art { animation: wiggle .5s; }
+    .row input:checked { animation: pop .25s; }
+    .ready { animation: pop .4s; }
+    @keyframes bob { 50% { transform: translateY(-8px) rotate(3deg); } }
+    @keyframes wiggle { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+    @keyframes pop { 50% { transform: scale(1.4); } }
+  }
+
+  /* Menu, directories and calculator */
+  .nav { position: sticky; top: 0; z-index: 20; display: flex; gap: .4rem; overflow-x: auto; padding: .5rem .75rem; background: var(--ink); }
+  .nav button { flex: none; background: none; border: 2px solid transparent; color: var(--white); font-weight: 700; padding: .4rem .9rem; border-radius: 999px; }
+  .nav button.on { background: var(--lemon); color: var(--ink); }
+  .dir, .calc { padding-top: 1.5rem; padding-bottom: 4rem; }
+  .dir .note { margin: 0 0 1rem; max-width: 70ch; }
+  .entry { background: var(--white); border: 2px solid var(--ink); border-radius: 4px 14px 4px 14px; padding: 1rem 1.2rem; margin-bottom: .8rem; box-shadow: 3px 3px 0 var(--ink); }
+  .entry h3 { font-size: 1.3rem; margin: 0 0 .3rem; }
+  .entry p { margin: .15rem 0; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 700; background: var(--lemon); border-radius: 999px; padding: .1rem .6rem; vertical-align: middle; }
+  .form { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: .75rem 0 .25rem; }
+  .form label, .calc label { display: flex; flex-direction: column; gap: .2rem; font-weight: 600; font-size: .9rem; }
+  input[type=text], input[type=number], select { font: inherit; width: 100%; padding: .5rem .6rem; border: 2px solid var(--ink); border-radius: 8px; background: var(--white); color: var(--ink); }
+  .search { margin: 1rem 0; }
+  .calc { display: grid; gap: 1rem; }
+  .calc .card h2 { font-size: 1.4rem; }
+  .irow { display: grid; grid-template-columns: 2fr 1fr auto; gap: .5rem; margin-bottom: .5rem; }
+  .res p { margin: .3rem 0; font-size: 1.05rem; }
+  .res strong { background: var(--lemon); padding: 0 .35rem; border-radius: 4px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Cookies -->
+  <symbol id="art-cookies" viewBox="0 0 120 100">
+    <ellipse cx="60" cy="90" rx="46" ry="6" fill="rgba(59,16,32,.18)"/>
+    <circle cx="50" cy="52" r="34" fill="#d9a05b" stroke="#a8692f" stroke-width="3"/>
+    <circle cx="50" cy="52" r="26" fill="#e3b06c" opacity=".55"/>
+    <g fill="#4a2a1a">
+      <ellipse cx="38" cy="40" rx="6" ry="4.5" transform="rotate(-20 38 40)"/>
+      <ellipse cx="62" cy="34" rx="5.5" ry="4" transform="rotate(25 62 34)"/>
+      <ellipse cx="68" cy="56" rx="6" ry="4.5" transform="rotate(-10 68 56)"/>
+      <ellipse cx="44" cy="68" rx="5.5" ry="4" transform="rotate(30 44 68)"/>
+      <ellipse cx="32" cy="58" rx="4.5" ry="3.5"/>
+      <ellipse cx="52" cy="50" rx="5" ry="3.8" transform="rotate(-35 52 50)"/>
+    </g>
+    <circle cx="88" cy="68" r="24" fill="#d9a05b" stroke="#a8692f" stroke-width="3"/>
+    <circle cx="88" cy="68" r="17" fill="#e3b06c" opacity=".55"/>
+    <g fill="#4a2a1a">
+      <ellipse cx="80" cy="62" rx="4.5" ry="3.5" transform="rotate(-20 80 62)"/>
+      <ellipse cx="96" cy="60" rx="4.5" ry="3.5" transform="rotate(20 96 60)"/>
+      <ellipse cx="90" cy="78" rx="4.5" ry="3.5" transform="rotate(-15 90 78)"/>
+      <ellipse cx="78" cy="75" rx="3.8" ry="3"/>
+      <ellipse cx="100" cy="74" rx="3.8" ry="3"/>
+    </g>
+  </symbol>
+  <!-- Brownies -->
+  <symbol id="art-brownie" viewBox="0 0 120 100">
+    <ellipse cx="60" cy="90" rx="48" ry="6" fill="rgba(59,16,32,.18)"/>
+    <rect x="12" y="54" width="96" height="32" rx="6" fill="#3f2314"/>
+    <rect x="12" y="54" width="96" height="9" rx="4" fill="#5a3320" opacity=".7"/>
+    <rect x="24" y="22" width="84" height="34" rx="7" fill="#4b2a1a"/>
+    <path d="M30 28 Q60 20 100 28 L100 38 Q64 32 30 38 Z" fill="#7a4630" opacity=".8"/>
+    <g stroke="#2b160c" stroke-width="2" stroke-linecap="round" fill="none">
+      <path d="M40 34 l8 6 l-4 8"/><path d="M66 30 l-4 8 l9 5"/><path d="M88 34 l-5 7"/>
+    </g>
+    <g fill="#2b160c"><circle cx="52" cy="46" r="3"/><circle cx="78" cy="48" r="3.5"/><circle cx="96" cy="44" r="2.5"/></g>
+    <path d="M26 54 l0 -26" stroke="#2b160c" stroke-width="2" opacity=".5"/>
+  </symbol>
+  <!-- Cupcakes -->
+  <symbol id="art-cupcakes" viewBox="0 0 120 100">
+    <ellipse cx="60" cy="93" rx="30" ry="5" fill="rgba(59,16,32,.18)"/>
+    <polygon points="32,56 88,56 82,92 38,92" fill="#d9809f"/>
+    <g stroke="#f6dde5" stroke-width="3" stroke-linecap="round">
+      <line x1="44" y1="58" x2="46" y2="90"/><line x1="60" y1="58" x2="60" y2="90"/><line x1="76" y1="58" x2="74" y2="90"/>
+    </g>
+    <rect x="31" y="46" width="58" height="12" rx="4" fill="#e8b878"/>
+    <ellipse cx="60" cy="46" rx="34" ry="11" fill="#f4a6b8"/>
+    <ellipse cx="60" cy="34" rx="25" ry="10" fill="#f7b9c8"/>
+    <ellipse cx="60" cy="23" rx="16" ry="8" fill="#fbcdd8"/>
+    <circle cx="60" cy="13" r="6.5" fill="#d83a3a"/>
+    <circle cx="58" cy="11" r="2" fill="#fff" opacity=".7"/>
+    <g>
+      <rect x="40" y="40" width="7" height="3" rx="1.5" fill="#e8b4c4" transform="rotate(-25 43 41)"/>
+      <rect x="72" y="42" width="7" height="3" rx="1.5" fill="#fff" transform="rotate(20 75 43)"/>
+      <rect x="52" y="30" width="7" height="3" rx="1.5" fill="#7a1f3d" transform="rotate(15 55 31)"/>
+      <rect x="66" y="28" width="7" height="3" rx="1.5" fill="#e8b4c4" transform="rotate(-20 69 29)"/>
+      <rect x="55" y="49" width="7" height="3" rx="1.5" fill="#fff" transform="rotate(-10 58 50)"/>
+    </g>
+  </symbol>
+</svg>
+<nav class="nav" id="nav" aria-label="Main menu">
+  <button data-go="home" class="on">Recipes</button>
+  <button data-go="equip">BakeHub</button>
+  <button data-go="budget">BakeCount</button>
+  <button data-go="programs">BakeQuest</button>
+  <button data-go="livelihood">BakePaths</button>
+</nav>
+
+<!-- Recipe list -->
+<main id="home">
+  <header class="hero">
+    <div class="wrap hero-flex">
+      <div><h1>Three sweet bakes</h1><p>Pick one, tick off ingredients as you shop, and bake.</p></div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 120 100"><use href="#art-cookies"/></svg>
+        <svg viewBox="0 0 120 100"><use href="#art-cupcakes"/></svg>
+        <svg viewBox="0 0 120 100"><use href="#art-brownie"/></svg>
+      </div>
+    </div>
+  </header>
+  <div class="wrap">
+    <section class="intro">
+      <div class="card">
+        <h2>How this site works</h2>
+        <ol>
+          <li><strong>Pick a bake</strong> below to open its recipe.</li>
+          <li><strong>Cross off ingredients</strong> with the checkbox as you shop or measure.</li>
+          <li><strong>Tap an ingredient’s name</strong> to say if you are allergic to it (the site swaps in a safer alternative everywhere it appears) or to see what you can use if you don’t have it. The same goes for kitchen tools.</li>
+          <li><strong>Use the menu at the top:</strong> BakeHub for shared equipment and ingredients, BakeCount for pricing, BakeQuest for baking courses and workshops, and BakePaths for livelihood help in Lipa City.</li>
+          <li><strong>Follow the method</strong> step by step. Everything works offline.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>How baking works</h2>
+        <p>Baking is mostly chemistry, which is why amounts matter.</p>
+        <ul>
+          <li><strong>Flour and eggs</strong> give structure. Their proteins firm up in the heat and hold the bake together.</li>
+          <li><strong>Butter or other fat</strong> makes the bake tender and rich.</li>
+          <li><strong>Sugar</strong> sweetens, helps browning and keeps the bake moist.</li>
+          <li><strong>Baking soda and baking powder</strong> release tiny gas bubbles that make it rise.</li>
+          <li><strong>The oven</strong> sets everything and browns the outside. Preheat first, and check a few minutes early because ovens vary.</li>
+          <li><strong>Measure carefully</strong>, ideally by weight, and let bakes cool before cutting so they hold their shape.</li>
+        </ul>
+      </div>
+    </section>
+    <h2 class="pick">Pick a bake</h2>
+    <div class="tiles">
+      <button class="tile t1" data-recipe="cookies"><svg class="art" viewBox="0 0 120 100" aria-hidden="true"><use href="#art-cookies"/></svg><div><h2>Chocolate chip cookies</h2><span>Crisp edges, soft middles. 30 min.</span></div></button>
+      <button class="tile t2" data-recipe="brownie"><svg class="art" viewBox="0 0 120 100" aria-hidden="true"><use href="#art-brownie"/></svg><div><h2>Fudgy brownies</h2><span>Dense, glossy and chocolatey. 45 min.</span></div></button>
+      <button class="tile t3" data-recipe="cupcakes"><svg class="art" viewBox="0 0 120 100" aria-hidden="true"><use href="#art-cupcakes"/></svg><div><h2>Vanilla cupcakes</h2><span>Light, with simple buttercream. 50 min.</span></div></button>
+    </div>
+  </div>
+</main>
+
+<!-- Recipe -->
+<main id="recipe" class="hidden" tabindex="-1">
+  <div class="wrap"><button class="back" id="back">← Back to recipes</button></div>
+  <header class="recipe-head">
+    <div class="wrap head-flex">
+      <div><h2 id="r-title"></h2><p id="r-meta"></p></div>
+      <svg class="head-art" id="r-art" viewBox="0 0 120 100" aria-hidden="true"><use href="#art-cookies"/></svg>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="safety hidden" id="safety"></div>
+  </div>
+  <div class="wrap">
+    <section class="tools">
+      <h3>Tools you’ll need</h3>
+      <p class="fine2">Tap a tool you don’t have to see what you can use instead.</p>
+      <div id="r-tools"></div>
+    </section>
+  </div>
+  <div class="wrap cols">
+    <section><h3>Ingredients</h3><p class="fine2">Tick an ingredient to cross it off. Tap its name if you are allergic to it or don’t have it.</p><p class="ready hidden" id="ready">All ingredients ready. Time to bake! 🎉</p><ul class="ing" id="r-ing"></ul></section>
+    <section><h3>Method</h3><ol class="steps" id="r-steps"></ol></section>
+  </div>
+</main>
+
+<main id="equip" class="hidden">
+  <header class="recipe-head"><div class="wrap"><h2>BakeHub</h2><p>A directory of shared baking equipment and ingredients.</p></div></header>
+  <div class="wrap dir" id="dir-equip"></div>
+</main>
+
+<main id="budget" class="hidden">
+  <header class="recipe-head"><div class="wrap"><h2>BakeCount</h2><p>A pricing and budgeting calculator.</p></div></header>
+  <div class="wrap calc">
+    <section class="card"><h2>1. Ingredients for one batch</h2>
+      <p>List what you use and what it cost you in pesos.</p>
+      <div id="ing-rows"></div>
+      <button class="link" type="button" id="add-ing">+ Add an ingredient</button></section>
+    <section class="card"><h2>2. Other costs per batch</h2>
+      <div class="form">
+        <label>Packaging (₱)<input type="number" id="c-pack" min="0" step="any"></label>
+        <label>Gas or electricity (₱)<input type="number" id="c-fuel" min="0" step="any"></label>
+        <label>Hours of your work<input type="number" id="c-hours" min="0" step="any"></label>
+        <label>Pay per hour for your time (₱)<input type="number" id="c-rate" min="0" step="any"></label>
+        <label>Anything else (₱)<input type="number" id="c-other" min="0" step="any"></label>
+      </div>
+      <p class="fine2">Many home bakers forget to count their own time, so try putting a small hourly pay.</p></section>
+    <section class="card"><h2>3. Your plan</h2>
+      <div class="form">
+        <label>Pieces made per batch<input type="number" id="c-pieces" min="1" step="1" value="12"></label>
+        <label>Profit on top of cost (%)<input type="number" id="c-markup" min="0" step="any" value="30"></label>
+        <label>Batches per week<input type="number" id="c-batches" min="0" step="1" value="3"></label>
+        <label>A price to test, per piece (₱)<input type="number" id="c-try" min="0" step="any"></label>
+      </div></section>
+    <section class="card res"><h2>Results</h2>
+      <p>Cost of one batch: <strong id="r-batch"></strong></p>
+      <p>Cost per piece: <strong id="r-piece"></strong></p>
+      <p>Suggested selling price per piece: <strong id="r-price"></strong></p>
+      <p>Profit per piece: <strong id="r-pp"></strong> · per batch: <strong id="r-pb"></strong></p>
+      <p>Each week, you would spend <strong id="r-wc"></strong> and earn about <strong id="r-wp"></strong> profit.</p>
+      <p id="r-try"></p>
+      <p class="fine2">The suggested price rounds up to the next whole peso. Estimates only. Compare with what nearby sellers charge.</p></section>
+  </div>
+</main>
+
+<main id="programs" class="hidden">
+  <header class="recipe-head"><div class="wrap"><h2>BakeQuest</h2><p>A centralized directory of baking courses, workshops and skills development programs.</p></div></header>
+  <div class="wrap dir" id="dir-programs"></div>
+</main>
+
+<main id="livelihood" class="hidden">
+  <header class="recipe-head"><div class="wrap"><h2>BakePaths</h2><p>A consolidated listing of livelihood assistance and opportunities through PESO and other agencies in Lipa City.</p></div></header>
+  <div class="wrap dir" id="dir-livelihood"></div>
+</main>
+
+<script>
+  var ALLERGENS = {
+    eggs: "Eggs", dairy: "Dairy", gluten: "Gluten (wheat)", nuts: "Peanuts and tree nuts", soy: "Soy"
+  };
+  var LABEL = { eggs: "egg-free", dairy: "dairy-free", gluten: "gluten-free", nuts: "nut-free", soy: "soy-free" };
+
+  var FLAX1 = "1 flax egg (1 tbsp ground flaxseed + 3 tbsp water, rested 5 minutes)";
+  var FLAX2 = "2 flax eggs (2 tbsp ground flaxseed + 6 tbsp water, rested 5 minutes)";
+  var DFBLOCK = "dairy-free baking block (many contain soy or nuts, so check the label)";
+
+  var NOTES = {
+    eggs: "Egg-free bakes turn out softer and a little denser. Let them cool fully before moving or cutting.",
+    gluten: "Gluten-free flour absorbs more liquid, so the batter may look thicker. Rest it for 10 minutes before baking.",
+    dairy: "Dairy-free spreads hold more water than butter. Bake a minute or two longer if the middle looks wet."
+  };
+
+  // Alternatives for when someone does not have an ingredient. x = allergens the option contains.
+  var SUBS = [
+    { m: /icing sugar/i, list: [
+      { t: "Blend caster sugar with 1 tbsp cornstarch per cup of sugar until powdery, then use the same amount", x: [] } ] },
+    { m: /brown sugar/i, list: [
+      { t: "White sugar, same amount. The bake will be a bit paler and less chewy", x: [] },
+      { t: "White sugar plus 1 tsp of honey or maple syrup for extra chew", x: [] } ] },
+    { m: /sugar/i, list: [
+      { t: "Caster or granulated sugar, same amount (interchangeable here)", x: [] },
+      { t: "Brown sugar, same amount. The bake will be slightly darker and softer", x: [] } ] },
+    { m: /butter(?!cream)/i, list: [
+      { t: "Margarine or baking spread, same amount (check the label)", x: ["dairy", "soy"] },
+      { t: "Mild oil such as sunflower or vegetable, about 3/4 of the amount. The bake will be softer, and cookies flatter", x: [] },
+      { t: "Solid coconut oil, same amount", x: [] } ] },
+    { m: /egg/i, list: [
+      { t: "1/4 cup (60 g) unsweetened applesauce per egg", x: [] },
+      { t: "1/4 cup of mashed ripe banana per egg (adds banana flavor)", x: [] },
+      { t: "1/4 cup (60 g) plain yogurt per egg", x: ["dairy"] } ] },
+    { m: /vanilla/i, list: [
+      { t: "Vanilla essence or vanilla paste, same amount", x: [] },
+      { t: "1/2 tsp lemon zest for a fresh flavor instead", x: [] } ] },
+    { m: /plain flour/i, list: [
+      { t: "All-purpose flour, same amount (it is the same thing as plain flour)", x: ["gluten"] },
+      { t: "Self-raising flour, same amount, and leave out any baking powder", x: ["gluten"] } ] },
+    { m: /baking soda/i, list: [
+      { t: "1 1/2 tsp baking powder (three times the amount). Cookies may brown a little less", x: [] } ] },
+    { m: /baking powder/i, list: [
+      { t: "3/8 tsp baking soda plus 3/4 tsp cream of tartar", x: [] },
+      { t: "Self-raising flour in place of the plain flour and baking powder together", x: ["gluten"] } ] },
+    { m: /salt/i, list: [
+      { t: "Fine table salt or sea salt, same amount. Use double if it is flaky salt", x: [] } ] },
+    { m: /chocolate chips/i, list: [
+      { t: "A chopped chocolate bar, same weight (check the label)", x: ["dairy", "soy", "nuts"] },
+      { t: "Raisins or dried cranberries, same amount", x: [] } ] },
+    { m: /dark chocolate/i, list: [
+      { t: "Semi-sweet chocolate chips, same weight (check the label)", x: ["dairy", "soy", "nuts"] },
+      { t: "Bittersweet or baking chocolate, same weight (check the label)", x: ["dairy", "soy", "nuts"] } ] },
+    { m: /cocoa/i, list: [
+      { t: "Natural or Dutch-process unsweetened cocoa, same amount (either works here)", x: ["nuts"] } ] },
+    { m: /milk/i, list: [
+      { t: "Plain rice milk, same amount", x: [] },
+      { t: "Oat milk, same amount", x: ["gluten"] },
+      { t: "Soy milk, same amount", x: ["soy"] },
+      { t: "Almond milk, same amount", x: ["nuts"] },
+      { t: "Water, same amount. The bake will be a little less rich", x: [] } ] }
+  ];
+
+  function subsFor(text) {
+    for (var i = 0; i < SUBS.length; i++) { if (SUBS[i].m.test(text)) return SUBS[i].list; }
+    return [];
+  }
+
+  function I(t, a) { return { t: t, a: a || {} }; }
+
+  var recipes = {
+    cookies: {
+      title: "Chocolate chip cookies", meta: "Makes 18 · 30 minutes",
+      ing: [
+        I("115 g butter, softened", { dairy: "115 g " + DFBLOCK }),
+        I("1/2 cup (100 g) brown sugar"),
+        I("1/4 cup (50 g) white sugar"),
+        I("1 egg", { eggs: FLAX1 }),
+        I("1 tsp vanilla extract"),
+        I("1 1/4 cups (160 g) plain flour", { gluten: "1 1/4 cups (160 g) gluten-free plain flour blend that includes xanthan gum" }),
+        I("1/2 tsp baking soda"),
+        I("1/2 tsp salt"),
+        I("1 cup (170 g) chocolate chips", {
+          dairy: "1 cup (170 g) dairy-free chocolate chips",
+          soy: "1 cup (170 g) soy-free chocolate chips",
+          nuts: "1 cup (170 g) chocolate chips labeled nut-free"
+        })
+      ],
+      steps: ["Heat the oven to 180°C (350°F). Line two trays with baking paper.",
+              "Beat the butter with both sugars until pale and fluffy. Mix in the egg and vanilla.",
+              "Stir in the flour, baking soda and salt until just combined. Fold in the chocolate chips.",
+              "Scoop tablespoon-sized balls onto the trays, about 5 cm apart.",
+              "Bake for 10 to 12 minutes, until the edges are golden. Cool on the tray for 5 minutes."]
+    },
+    brownie: {
+      title: "Fudgy brownies", meta: "Makes 16 · 45 minutes",
+      ing: [
+        I("115 g butter", { dairy: "115 g " + DFBLOCK }),
+        I("150 g dark chocolate, chopped", {
+          dairy: "150 g dairy-free dark chocolate, chopped",
+          soy: "150 g soy-free dark chocolate, chopped",
+          nuts: "150 g dark chocolate labeled nut-free, chopped"
+        }),
+        I("1 cup (200 g) sugar"),
+        I("2 eggs", { eggs: FLAX2 }),
+        I("1 tsp vanilla extract"),
+        I("1/2 cup (65 g) plain flour", { gluten: "1/2 cup (65 g) gluten-free plain flour blend that includes xanthan gum" }),
+        I("2 tbsp cocoa powder", { nuts: "2 tbsp cocoa powder labeled nut-free" }),
+        I("1/4 tsp salt")
+      ],
+      steps: ["Heat the oven to 175°C (350°F). Line a 20 cm square tin with baking paper.",
+              "Melt the butter and chocolate together over low heat, stirring. Let it cool for 5 minutes.",
+              "Whisk in the sugar, then the eggs one at a time, then the vanilla.",
+              "Fold in the flour, cocoa and salt until no dry streaks remain.",
+              "Pour into the tin and bake for 25 to 30 minutes. A skewer should come out with a few moist crumbs.",
+              "Cool completely in the tin before cutting."]
+    },
+    cupcakes: {
+      title: "Vanilla cupcakes", meta: "Makes 12 · 50 minutes",
+      ing: [
+        I("1 1/2 cups (190 g) plain flour", { gluten: "1 1/2 cups (190 g) gluten-free plain flour blend that includes xanthan gum" }),
+        I("1 1/2 tsp baking powder", { gluten: "1 1/2 tsp gluten-free baking powder" }),
+        I("1/4 tsp salt"),
+        I("115 g butter, softened", { dairy: "115 g " + DFBLOCK }),
+        I("3/4 cup (150 g) sugar"),
+        I("2 eggs", { eggs: FLAX2 }),
+        I("2 tsp vanilla extract"),
+        I("1/2 cup (120 ml) milk", { dairy: "1/2 cup (120 ml) plain rice milk" }),
+        I("Buttercream: 115 g butter, softened", { dairy: "Buttercream: 115 g " + DFBLOCK }),
+        I("Buttercream: 2 cups (250 g) icing sugar"),
+        I("Buttercream: 1 tbsp milk", { dairy: "Buttercream: 1 tbsp plain rice milk" })
+      ],
+      steps: ["Heat the oven to 180°C (350°F). Line a 12-hole muffin tin with paper cases.",
+              "Whisk the flour, baking powder and salt in a bowl.",
+              "Beat the butter and sugar until pale. Add the eggs one at a time, then the vanilla.",
+              "Add the dry mix in two parts, alternating with the milk. Mix until smooth.",
+              "Divide the batter between the cases and bake for 18 to 20 minutes. Cool completely.",
+              "For the buttercream, beat the butter, icing sugar and milk until fluffy. Spread or pipe onto the cooled cupcakes."]
+    }
+  };
+
+  var TOOLS = {
+    "Oven": ["Toaster oven: good for cookies and small batches. Lower the temperature by about 10–15°C (20–25°F) if the top browns fast",
+             "Air fryer: small batches only. Lower the temperature by about 20°C (25°F) and check early"],
+    "Baking tray": ["Upside-down roasting tin", "Large oven-safe frying pan, such as cast iron"],
+    "Baking paper": ["Foil brushed with oil or butter", "Grease the tray or tin with butter or oil, then dust with flour (cookies may spread a little more)"],
+    "Large mixing bowl": ["Large saucepan or pot", "Any deep, sturdy dish that fits the ingredients"],
+    "Mixing bowls": ["Large saucepan or pot", "Any deep, sturdy dish that fits the ingredients"],
+    "Electric hand mixer": ["Wooden spoon and elbow grease. Soften the butter well and beat for about 5 minutes", "Sturdy whisk or a fork, for small amounts"],
+    "Whisk": ["A fork", "Two forks used together"],
+    "Measuring cups and spoons": ["Kitchen scale, which is the best option. Use the gram weights in the recipe",
+                                  "Cutlery spoons: a tablespoon is roughly 1 tbsp and a teaspoon roughly 1 tsp, but sizes vary, so measure carefully"],
+    "Wire cooling rack": ["Oven rack taken from a cooled oven", "Plate or chopping board. The bottom may stay slightly soft"],
+    "20 cm (8 in) square tin": ["Round 23 cm (9 in) cake tin. Check a few minutes early", "Oven-safe glass or ceramic dish of similar size. Lower the temperature by 10°C (20°F)",
+                                "Foil folded into a square tray, set on a baking tray for support"],
+    "Saucepan": ["Microwave-safe bowl: heat in 30-second bursts, stirring each time", "Heatproof bowl set over a pan of barely simmering water"],
+    "12-hole muffin tin": ["Silicone cupcake molds set on a tray", "Oven-safe cups or ramekins on a tray, filled halfway",
+                           "Doubled paper cases standing close together on a tray, so they hold their shape"],
+    "Paper cupcake cases": ["Greased and floured muffin tin, with no cases", "Squares of baking paper pressed into the tin holes"],
+    "Piping bag (optional)": ["Zip-top bag with one corner snipped off", "Spread the buttercream with a butter knife or the back of a spoon"]
+  };
+
+  var RECIPE_TOOLS = {
+    cookies: ["Oven", "Baking tray", "Baking paper", "Large mixing bowl", "Electric hand mixer", "Measuring cups and spoons", "Wire cooling rack"],
+    brownie: ["Oven", "20 cm (8 in) square tin", "Baking paper", "Saucepan", "Whisk", "Measuring cups and spoons"],
+    cupcakes: ["Oven", "12-hole muffin tin", "Paper cupcake cases", "Mixing bowls", "Electric hand mixer", "Measuring cups and spoons", "Wire cooling rack", "Piping bag (optional)"]
+  };
+
+  var selected = [];
+  var ticked = {};
+  var openIdx = -1;
+  var current = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var screens = ["home", "recipe", "equip", "budget", "programs", "livelihood"].map($);
+
+  function go(screen) {
+    screens.forEach(function (x) { x.classList.add("hidden"); });
+    screen.classList.remove("hidden");
+    var tab = screen.id === "recipe" ? "home" : screen.id;
+    document.querySelectorAll("#nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.go === tab); });
+    window.scrollTo(0, 0);
+  }
+
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    if (text) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+
+  function swapFor(ing) {
+    var hits = selected.filter(function (k) { return ing.a[k]; });
+    if (!hits.length) return null;
+    var text = ing.a[hits[0]];
+    var others = hits.slice(1);
+    if (others.length) {
+      text += ". It must also be " + others.map(function (k) { return LABEL[k]; }).join(" and ") + ".";
+    }
+    return text;
+  }
+
+  function applyKeys(keys, checked) {
+    selected = selected.filter(function (k) { return keys.indexOf(k) < 0; }).concat(checked);
+    openIdx = -1;
+    render();
+  }
+
+  function buildPanel(ing) {
+    var panel = el("div", null, "panel");
+    var keys = Object.keys(ing.a);
+    if (keys.length) {
+      panel.appendChild(el("p", "Are you allergic to anything in this? Tick all that apply."));
+      var boxes = [];
+      keys.forEach(function (k) {
+        var label = el("label");
+        var box = document.createElement("input");
+        box.type = "checkbox"; box.value = k; box.checked = selected.indexOf(k) >= 0;
+        boxes.push(box);
+        label.appendChild(box);
+        label.appendChild(el("span", ALLERGENS[k]));
+        panel.appendChild(label);
+      });
+      var btns = el("div", null, "btns");
+      var yes = el("button", "Swap it", "primary"); yes.type = "button";
+      yes.addEventListener("click", function () {
+        applyKeys(keys, boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }));
+      });
+      var no = el("button", "No allergy", "link"); no.type = "button";
+      no.addEventListener("click", function () { applyKeys(keys, []); });
+      btns.appendChild(yes); btns.appendChild(no);
+      panel.appendChild(btns);
+    } else {
+      panel.appendChild(el("p", "No common allergen swaps are listed for this ingredient. If someone is allergic to it, check with their doctor before baking."));
+    }
+
+    var subs = subsFor(ing.t);
+    if (subs.length) {
+      var alts = el("div", null, "alts");
+      alts.appendChild(el("p", "Don’t have it? Use one of these instead:", "altshead"));
+      var ok = subs.filter(function (o) {
+        return !o.x.some(function (k) { return selected.indexOf(k) >= 0; });
+      });
+      if (ok.length) {
+        var list = el("ul");
+        ok.forEach(function (o) { list.appendChild(el("li", o.t)); });
+        alts.appendChild(list);
+      } else {
+        alts.appendChild(el("p", "None of the alternatives here are safe for the allergies you selected."));
+      }
+      if (ok.length < subs.length) {
+        alts.appendChild(el("p", "Some options are hidden because they contain something you are avoiding."));
+      }
+      alts.appendChild(el("p", "Check the alternative’s label for allergens too. Taste and texture may change a little."));
+      panel.appendChild(alts);
+    }
+
+    var close = el("button", "Close", "link"); close.type = "button";
+    close.addEventListener("click", function () { openIdx = -1; render(); });
+    panel.appendChild(close);
+    return panel;
+  }
+
+  function updateReady() {
+    var all = recipes[current].ing.every(function (_, i) { return ticked[current + ":" + i]; });
+    $("ready").classList.toggle("hidden", !all);
+  }
+
+  function render() {
+    var r = recipes[current];
+    $("r-title").textContent = r.title;
+    $("r-meta").textContent = r.meta;
+
+    var ul = $("r-ing"); ul.innerHTML = "";
+    var swaps = 0;
+    r.ing.forEach(function (ing, i) {
+      var key = current + ":" + i;
+      var swap = swapFor(ing);
+      var li = el("li");
+      if (swap) { swaps++; li.classList.add("swapped"); }
+      if (ticked[key]) li.classList.add("done");
+
+      var row = el("div", null, "row");
+      var box = document.createElement("input");
+      box.type = "checkbox"; box.checked = !!ticked[key];
+      box.setAttribute("aria-label", "Cross off " + ing.t);
+      box.addEventListener("change", function () {
+        ticked[key] = box.checked;
+        li.classList.toggle("done", box.checked);
+        updateReady();
+      });
+
+      var btn = el("button", null, "ingbtn"); btn.type = "button";
+      btn.setAttribute("aria-expanded", openIdx === i ? "true" : "false");
+      var txt = el("span", swap || ing.t, "ingtext");
+      btn.appendChild(txt);
+      if (swap) btn.appendChild(el("span", "Swap for: " + ing.t, "swaptag"));
+      btn.appendChild(el("span", openIdx === i ? "Close" : "Allergic or don’t have it?", "hint"));
+      btn.addEventListener("click", function () { openIdx = openIdx === i ? -1 : i; render(); });
+
+      row.appendChild(box); row.appendChild(btn); li.appendChild(row);
+      if (openIdx === i) li.appendChild(buildPanel(ing));
+      ul.appendChild(li);
+    });
+
+    var safety = $("safety"); safety.innerHTML = "";
+    if (selected.length) {
+      var names = selected.map(function (k) { return LABEL[k]; }).join(", ");
+      safety.appendChild(el("p", "Avoiding: " + names + ". " + (swaps
+        ? swaps + (swaps === 1 ? " ingredient is" : " ingredients are") + " swapped (highlighted below)."
+        : "No ingredient in this recipe needed a swap.") + " Swaps apply to every recipe."));
+      selected.forEach(function (k) { if (NOTES[k]) safety.appendChild(el("p", NOTES[k])); });
+      safety.appendChild(el("p", "Check every label, including sugar, vanilla, baking soda and the swaps, for allergen and “may contain” warnings. Use clean bowls and tools to avoid cross-contact. For a serious allergy, ask the person’s doctor first."));
+      var clear = el("button", "Clear all swaps", "link"); clear.type = "button";
+      clear.addEventListener("click", function () { selected = []; openIdx = -1; render(); });
+      safety.appendChild(clear);
+      safety.classList.remove("hidden");
+    } else {
+      safety.classList.add("hidden");
+    }
+
+    var ol = $("r-steps"); ol.innerHTML = "";
+    r.steps.forEach(function (st) { ol.appendChild(el("li", st)); });
+    updateReady();
+  }
+
+  function showRecipe(id) {
+    current = id; openIdx = -1;
+    var box = $("r-tools"); box.innerHTML = "";
+    RECIPE_TOOLS[id].forEach(function (name) {
+      var d = el("details", null, "tool");
+      d.appendChild(el("summary", name));
+      var ul = el("ul");
+      TOOLS[name].forEach(function (t) { ul.appendChild(el("li", t)); });
+      d.appendChild(ul);
+      d.appendChild(el("p", "Bake times and texture can change with a substitute, so check a few minutes early."));
+      box.appendChild(d);
+    });
+    $("r-art").firstElementChild.setAttribute("href", "#art-" + id);
+    render();
+    go($("recipe"));
+    $("recipe").focus();
+  }
+
+  $("back").addEventListener("click", function () { go($("home")); });
+  document.querySelectorAll(".tile").forEach(function (b) {
+    b.addEventListener("click", function () { showRecipe(b.dataset.recipe); });
+  });
+
+  document.querySelectorAll("#nav button").forEach(function (b) {
+    b.addEventListener("click", function () { go($(b.dataset.go)); });
+  });
+
+  /* ---- Directories (entries added by residents are saved on this device) ---- */
+  var MEM = {};
+  function load(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : []; } catch (e) { return MEM[k] || []; } }
+  function save(k, v) { MEM[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  function directory(boxId, cfg) {
+    var box = $(boxId), mine = load(cfg.key);
+    var f0 = cfg.fields[0];
+    var list = el("div"), query = "";
+    box.appendChild(el("p", cfg.note, "note"));
+
+    var det = el("details", null, "tool");
+    det.appendChild(el("summary", "+ Add an entry"));
+    var form = el("div", null, "form"), inputs = {};
+    cfg.fields.forEach(function (f) {
+      var lab = el("label", f.label), inp;
+      if (f.opts) {
+        inp = el("select");
+        f.opts.forEach(function (o) { var op = el("option", o); op.value = o; inp.appendChild(op); });
+      } else { inp = el("input"); inp.type = "text"; }
+      lab.appendChild(inp); form.appendChild(lab); inputs[f.k] = inp;
+    });
+    det.appendChild(form);
+    var add = el("button", "Save entry", "primary"); add.type = "button"; add.style.marginTop = ".6rem";
+    add.addEventListener("click", function () {
+      var e = {};
+      cfg.fields.forEach(function (f) { e[f.k] = inputs[f.k].value.trim(); });
+      if (!e[f0.k]) { inputs[f0.k].focus(); return; }
+      mine.push(e); save(cfg.key, mine);
+      cfg.fields.forEach(function (f) { if (!f.opts) inputs[f.k].value = ""; });
+      draw();
+    });
+    det.appendChild(add);
+    box.appendChild(det);
+
+    var search = el("input"); search.type = "text"; search.className = "search";
+    search.placeholder = "Search this list"; search.setAttribute("aria-label", "Search this list");
+    search.addEventListener("input", function () { query = search.value.toLowerCase(); draw(); });
+    box.appendChild(search);
+    box.appendChild(list);
+
+    function draw() {
+      list.innerHTML = "";
+      var all = cfg.seed.map(function (x) { return { d: x, seed: true }; })
+        .concat(mine.map(function (x, i) { return { d: x, i: i }; }))
+        .filter(function (x) { return JSON.stringify(x.d).toLowerCase().indexOf(query) >= 0; });
+      if (!all.length) { list.appendChild(el("p", cfg.empty)); return; }
+      all.forEach(function (x) {
+        var c = el("div", null, "entry"), h = el("h3", x.d[f0.k] + " ");
+        h.appendChild(el("span", x.seed ? "Agency" : "Added by a resident", "tag"));
+        c.appendChild(h);
+        cfg.fields.slice(1).forEach(function (f) {
+          if (!x.d[f.k]) return;
+          var p = el("p"); p.appendChild(el("strong", f.label + ": ")); p.appendChild(document.createTextNode(x.d[f.k])); c.appendChild(p);
+        });
+        if (!x.seed) {
+          var rm = el("button", "Remove", "link"); rm.type = "button";
+          rm.addEventListener("click", function () { mine.splice(x.i, 1); save(cfg.key, mine); draw(); });
+          c.appendChild(rm);
+        }
+        list.appendChild(c);
+      });
+    }
+    draw();
+  }
+
+  var CONFIRM = "Contact details are not listed because they change. Confirm programs, requirements and schedules directly with each office.";
+
+  directory("dir-equip", {
+    key: "bake-equip",
+    note: "Add equipment or ingredients you can share, or things you are looking for, so neighbors can find each other. Entries are saved on this device only.",
+    empty: "Nothing here yet. Add the first entry.",
+    seed: [],
+    fields: [
+      { k: "item", label: "Item (e.g. oven, flour)" },
+      { k: "kind", label: "Type", opts: ["Equipment", "Ingredient"] },
+      { k: "status", label: "Status", opts: ["Available to share", "Looking for"] },
+      { k: "where", label: "Barangay or area" },
+      { k: "contact", label: "Contact name or number" },
+      { k: "notes", label: "Notes (amount, days available)" }
+    ]
+  });
+
+  directory("dir-programs", {
+    key: "bake-programs",
+    note: "Training offices to ask about. " + CONFIRM + " You can add workshops you hear about.",
+    empty: "No programs match your search.",
+    seed: [
+      { name: "Bread and Pastry Production NC II", org: "TESDA", schedule: "Confirm the next intake with the office",
+        place: "TESDA training centers", cost: "Ask about fees and scholarships",
+        notes: "National certificate training for baking skills." },
+      { name: "Small business seminars", org: "DTI Negosyo Center", schedule: "Confirm with the office",
+        place: "Nearest Negosyo Center", cost: "Ask the office",
+        notes: "Guidance on starting a small food business, such as registration and pricing." },
+      { name: "Training referrals", org: "PESO Lipa City", schedule: "Confirm with the office", place: "Lipa City",
+        cost: "Ask the office", notes: "Ask which baking or food-business trainings are coming up." }
+    ],
+    fields: [
+      { k: "name", label: "Workshop or program name" },
+      { k: "org", label: "Organizer" },
+      { k: "schedule", label: "Date or schedule" },
+      { k: "place", label: "Place" },
+      { k: "cost", label: "Cost" },
+      { k: "notes", label: "Notes or contact" }
+    ]
+  });
+
+  directory("dir-livelihood", {
+    key: "bake-livelihood",
+    note: "Agencies that may help residents earn extra income. " + CONFIRM + " You can add other programs you find.",
+    empty: "No programs match your search.",
+    seed: [
+      { name: "Job and livelihood referrals", agency: "PESO Lipa City", offers: "Employment guidance and referrals to training and livelihood programs.",
+        how: "Visit the PESO office in Lipa City and ask about current programs." },
+      { name: "Skills training and certification", agency: "TESDA", offers: "Training courses, including baking, and skills certificates.",
+        how: "Ask TESDA or PESO about courses and scholarships." },
+      { name: "Business help", agency: "DTI Negosyo Center", offers: "Advice on starting and registering a small business and on selling products.",
+        how: "Visit the nearest Negosyo Center." },
+      { name: "Livelihood assistance", agency: "DOLE", offers: "Livelihood support for workers and groups in the informal sector, under its livelihood program.",
+        how: "Ask the DOLE field office about eligibility." },
+      { name: "Sustainable Livelihood Program", agency: "DSWD", offers: "Livelihood support for low-income households.",
+        how: "Ask the city social welfare office about eligibility." }
+    ],
+    fields: [
+      { k: "name", label: "Program name" },
+      { k: "agency", label: "Agency or group" },
+      { k: "offers", label: "What it offers" },
+      { k: "how", label: "How to apply or contact" }
+    ]
+  });
+
+  /* ---- Budget and pricing calculator ---- */
+  var rowsBox = $("ing-rows");
+  function num(id) { return parseFloat($(id).value) || 0; }
+  function money(v) { return "₱" + v.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function addRow() {
+    var d = el("div", null, "irow");
+    var n = el("input"); n.type = "text"; n.placeholder = "Ingredient (e.g. flour)"; n.setAttribute("aria-label", "Ingredient name");
+    var c = el("input"); c.type = "number"; c.min = "0"; c.step = "any"; c.placeholder = "Cost ₱"; c.setAttribute("aria-label", "Ingredient cost in pesos");
+    c.className = "ing-cost"; c.addEventListener("input", calc);
+    var x = el("button", "✕", "link"); x.type = "button"; x.setAttribute("aria-label", "Remove ingredient");
+    x.addEventListener("click", function () { d.remove(); calc(); });
+    d.appendChild(n); d.appendChild(c); d.appendChild(x); rowsBox.appendChild(d);
+  }
+  function calc() {
+    var ing = 0;
+    document.querySelectorAll(".ing-cost").forEach(function (c) { ing += parseFloat(c.value) || 0; });
+    var batch = ing + num("c-pack") + num("c-fuel") + num("c-hours") * num("c-rate") + num("c-other");
+    var pieces = Math.max(num("c-pieces"), 1), per = batch / pieces;
+    var price = Math.ceil(per * (1 + num("c-markup") / 100));
+    var pp = price - per, pb = pp * pieces, wk = num("c-batches");
+    $("r-batch").textContent = money(batch);
+    $("r-piece").textContent = money(per);
+    $("r-price").textContent = money(price);
+    $("r-pp").textContent = money(pp);
+    $("r-pb").textContent = money(pb);
+    $("r-wc").textContent = money(batch * wk);
+    $("r-wp").textContent = money(pb * wk);
+    var t = num("c-try"), out = $("r-try");
+    out.textContent = t > 0 && per > 0
+      ? "At " + money(t) + " per piece, you earn " + money(t - per) + " each (" + Math.round((t - per) / per * 100) + "% on top of cost)" + (t < per ? ". That is below your cost." : ".")
+      : "";
+  }
+  $("add-ing").addEventListener("click", addRow);
+  document.querySelectorAll("#budget input[id^=c-]").forEach(function (i) { i.addEventListener("input", calc); });
+  addRow(); addRow(); addRow(); calc();
+</script>
+</body>
+</html>
